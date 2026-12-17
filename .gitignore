@@ -1,0 +1,43 @@
+# Secrets: never in Git
+.env
+.env.*
+!.env.example
+credentials.json
+token.json
+*.p12
+*.p8
+*.pfx
+*.keystore
+
+# Disposable
+.tmp/
+*.log
+
+# Installed packages and build output
+node_modules/
+__pycache__/
+.venv/
+dist/
+out/
+build/
+desktop/win/bin/
+.vercel/
+
+# Recordings made while testing (large)
+recordings/
+*.mkv
+*.webm
+
+# Built by desktop/mac/build.sh and desktop/installer/prepare.js
+desktop/mac/bin/
+desktop/mac/tmp/
+desktop/keys.json
+
+# The install files are too big for Git. They are made by .github/workflows/installers.yml
+deliverables/installers/
+
+# Left behind by the Supabase command line
+supabase/.temp/
+
+# The Microsoft Store package: too big for Git, made by .github/workflows/installers.yml
+deliverables/store/*.appx

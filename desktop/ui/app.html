@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; media-src 'self' blob:">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rec to Repurpose</title>
+<link rel="stylesheet" href="app.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<!-- Icons: Lucide (lucide.dev), see icons-LICENSE.txt -->
+<svg hidden aria-hidden="true">
+<symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+<symbol id="i-settings" viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-mic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></symbol>
+<symbol id="i-cam" viewBox="0 0 24 24"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></symbol>
+<symbol id="i-warn" viewBox="0 0 24 24"><path d="m21.7 18-8-14a2 2 0 0 0-3.4 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.7-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+<symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4" fill="currentColor"/></symbol>
+<symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+<symbol id="i-screen" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></symbol>
+</svg>
+
+<!-- First run -->
+<main id="promise" class="view" hidden>
+  <div class="wb">
+    <h1 tabindex="-1">Your calls, recorded without you thinking about it</h1>
+    <p>When a call starts, I record your screen, your camera, your voice and theirs. When it ends, the files go to your Google Drive.</p>
+    <p>No bot joins the call, so <b>the app doesn’t tell the other person.</b></p>
+    <label class="box h ck"><input type="checkbox" id="promised"><span>I’ll tell people on my calls that I record them.</span></label>
+    <p>A line you can put on your booking page:</p>
+    <div class="box">
+      <div id="line">“I record my calls so I can look back at them. Tell me if you’d rather I didn’t.”</div>
+      <button type="button" class="b under" id="copy">Copy this line</button>
+    </div>
+  </div>
+  <footer class="wf"><button type="button" class="b p" id="promise-next" data-go="next" disabled>Continue</button><span class="stp">1 of 3</span></footer>
+</main>
+
+<main id="mac" class="view" hidden>
+  <div class="wb">
+    <h1 tabindex="-1">Your Mac needs to say yes</h1>
+    <p>Click each one and turn on Rec to Repurpose.</p>
+    <ul class="rows">
+      <li class="cl" data-permission="microphone"><svg class="ic"><use href="#i-mic"/></svg><span class="w"><span class="tt">Microphone</span><small>Your voice</small></span><span role="status"><span class="st g"><svg class="ic"><use href="#i-check"/></svg>Allowed</span></span><button type="button" class="b" aria-label="Open microphone permission">Open</button></li>
+      <li class="cl" data-permission="camera"><svg class="ic"><use href="#i-cam"/></svg><span class="w"><span class="tt">Camera</span><small>Your picture</small></span><span role="status"><span class="st g"><svg class="ic"><use href="#i-check"/></svg>Allowed</span></span><button type="button" class="b" aria-label="Open camera permission">Open</button></li>
+      <li class="cl" data-permission="screen"><svg class="ic"><use href="#i-screen"/></svg><span class="w"><span class="tt">Screen and system audio</span><small>The call and the other voices</small></span><span role="status"><span class="st g"><svg class="ic"><use href="#i-check"/></svg>Allowed</span></span><button type="button" class="b" aria-label="Open screen and system audio permission">Open</button></li>
+    </ul>
+  </div>
+  <footer class="wf"><button type="button" class="b p" id="mac-next" data-go="next">Continue</button><button type="button" class="b t" data-go="back">Back</button></footer>
+</main>
+
+<main id="devices" class="view" hidden>
+  <div class="wb">
+    <h1 tabindex="-1">Your camera and microphone for every call</h1>
+    <p>Pick them once. You can change them later in Settings.</p>
+    <p>If one isn’t connected when a call starts, or drops out during it, I use your computer’s default and keep recording.</p>
+    <div class="slot" data-slot="picker"></div>
+  </div>
+  <footer class="wf"><button type="button" class="b p" data-go="next">Lock it</button><button type="button" class="b t" data-go="back">Back</button><span class="stp">2 of 3</span></footer>
+</main>
+
+<main id="drive" class="view" hidden>
+  <div class="wb">
+    <h1 tabindex="-1">Sign in with Google</h1>
+    <p>This makes your account and connects your Drive, where your calls will go. I make one folder there, <b>Rec to Repurpose</b>, and can’t see anything else.</p>
+    <fieldset class="box">
+      <legend class="lb">What to upload</legend>
+      <label class="ck"><input type="radio" name="upload" value="videos"><span>Video, sound and transcript<br><span class="mut">About 1.5 GB for an hour of call</span></span></label>
+      <label class="ck"><input type="radio" name="upload" value="sound"><span>Sound and transcript only<br><span class="mut">Videos stay on this computer</span></span></label>
+    </fieldset>
+    <p class="sm">By signing in you agree to the <button type="button" class="lk" data-read="terms">terms</button> and the <button type="button" class="lk" data-read="privacy">privacy policy</button>.</p>
+    <p id="no-drive" hidden>Google Drive isn’t set up in this copy yet.</p>
+  </div>
+  <footer class="wf"><button type="button" class="b p" id="connect" aria-describedby="no-drive">Sign in with Google</button><button type="button" class="b t" id="later" data-go="next" hidden>Later</button><button type="button" class="b t" data-go="back">Back</button><span class="stp">3 of 3</span></footer>
+</main>
+
+<main id="set" class="view" hidden>
+  <div class="wb">
+    <h1 tabindex="-1">You’re set</h1>
+    <p>Take your next call as you always do. I’ll be by the clock.</p>
+    <div class="slot" data-slot="card"></div>
+    <div class="box h" id="free" hidden><b>7 days free</b><small>They start with your first call. No card needed.</small></div>
+    <div class="box ck" id="headphones" hidden><svg class="ic"><use href="#i-mic"/></svg><div class="mut"><span class="fg">Wear headphones.</span> On speakers, their voice ends up in your recording too.</div></div>
+  </div>
+  <footer class="wf"><button type="button" class="b p" id="close">Close</button><button type="button" class="b" id="test">Record 10 seconds to test</button></footer>
+</main>
+
+<!-- Every day -->
+<main id="calls" class="view" hidden>
+  <header class="hd"><h1 tabindex="-1">Calls</h1><button type="button" class="ib end" data-go="settings" aria-label="Settings"><svg class="ic"><use href="#i-settings"/></svg></button></header>
+  <div class="wb">
+    <div id="warnings" class="slot" aria-live="polite"></div>
+    <div class="box h" id="thanks" hidden role="status"><b id="thanks-text"></b><small>I’m recording your calls.</small></div>
+    <div class="box h" id="hours" hidden><b>30 hours transcribed this month</b><small id="hours-text"></small></div>
+    <div class="slot" data-slot="card"></div>
+    <div class="line" id="days" hidden><span id="days-text"></span><button type="button" class="lk" data-do="seePlans">See plans</button></div>
+    <p id="yours" hidden>Everything I recorded is yours, and it stays where it is.</p>
+    <ul id="list" class="rows"></ul>
+    <p id="empty" hidden>Your calls will be listed here, starting with the next one you take.</p>
+  </div>
+</main>
+
+<main id="plans" class="view" hidden>
+  <header class="hd"><button type="button" class="ib" data-go="calls" aria-label="Back to calls"><svg class="ic"><use href="#i-back"/></svg></button><h1 tabindex="-1">Choose a plan</h1></header>
+  <div class="wb">
+    <label class="box pl ck"><input type="radio" name="plan" value="yearly" checked><span class="w"><b>Yearly</b><small>$15 a month, paid once a year</small></span><span class="pr">$180</span></label>
+    <label class="box pl ck"><input type="radio" name="plan" value="monthly"><span class="w"><b>Monthly</b><small>Paid every month</small></span><span class="pr">$21</span></label>
+    <p id="first-pay" hidden></p>
+    <p>Both include every call recorded, and transcripts for 30 hours of calls a month.</p>
+    <p>Cancel any time. Not for you? Ask within 14 days and you get your first payment back.</p>
+  </div>
+  <footer class="wf"><button type="button" class="b p" id="pay">Continue in your browser</button></footer>
+</main>
+
+<main id="settings" class="view" hidden>
+  <header class="hd"><button type="button" class="ib" data-go="calls" aria-label="Back to calls"><svg class="ic"><use href="#i-back"/></svg></button><h1 tabindex="-1">Settings</h1></header>
+  <div class="wb">
+    <div class="slot" data-slot="picker"></div>
+    <p>If one is unplugged, I use the computer’s default and tell you.</p>
+    <div class="rows">
+      <div class="sr2 plan"><div class="w"><b>Your plan</b><small id="plan-text"></small></div><button type="button" class="b" id="plan-button" aria-describedby="plan-text"></button>
+        <div class="two" id="plan-two"><button type="button" class="b" id="card-change" data-do="changeCard">Change card</button><button type="button" class="b" id="plan-stop">Cancel plan</button><button type="button" class="b" id="plan-keep">Keep my plan</button></div>
+        <div class="box h ask" id="plan-ask" role="group" aria-labelledby="ask-title" hidden>
+          <b id="ask-title" tabindex="-1"></b>
+          <p>I record your calls until then. You won’t be charged again, and you can change your mind until that day.</p>
+          <div class="two"><button type="button" class="b p" id="ask-stop">Stop my plan</button><button type="button" class="b" id="ask-keep">Keep it</button></div>
+          <p class="sm">Paid in the last 14 days and want it back? <button type="button" class="lk" data-do="writeToMe">Write to me.</button></p>
+        </div>
+      </div>
+      <div class="sr2"><div class="w"><b>Google account</b><small id="drive-who"></small></div><button type="button" class="b" id="drive-button" aria-describedby="drive-who">Connect</button></div>
+      <div class="sr2"><div class="w"><b>Save to a folder</b><small id="folder-where"></small></div><button type="button" class="b t" id="folder-off" hidden>Stop</button><button type="button" class="b" id="folder-button" aria-describedby="folder-where">Choose</button></div>
+      <label class="sr2"><span class="w"><b id="videos-name">Upload videos too</b><small id="videos-about">Off: sound and transcript only</small></span><input type="checkbox" role="switch" id="videos" aria-labelledby="videos-name" aria-describedby="videos-about"></label>
+      <div class="sr2 wrap">
+        <label class="in"><span class="w"><b id="share-name">Share with my content team</b><small id="share-about">They can open every new call folder</small></span><input type="checkbox" role="switch" id="share" aria-labelledby="share-name" aria-describedby="share-about"></label>
+        <form id="share-form" hidden><label class="sr" for="mail">Their email address</label><input type="email" id="mail" class="tf" required pattern=".+@.+\..+" title="An email address, like name@example.com" placeholder="Their email address" autocomplete="off" spellcheck="false"><button class="b" id="mail-save">Save</button></form>
+      </div>
+      <label class="sr2"><span class="w"><b id="start-name">Start with the computer</b><small id="start-about">So no call is missed</small></span><input type="checkbox" role="switch" id="start" aria-labelledby="start-name" aria-describedby="start-about"></label>
+      <div class="sr2"><div class="w"><b>Record now, from anywhere</b><small>For calls I can’t notice, like a phone on the table</small></div><kbd id="hotkey">Ctrl Alt R</kbd></div>
+    </div>
+    <small id="version"></small>
+  </div>
+</main>
+
+<p id="problem" role="alert"></p>
+
+<!-- Used by two views each. app.js moves them to the one on screen, so there is one picker and one card to keep right. -->
+<div hidden>
+  <div id="picker" class="slot">
+    <div class="cam"><canvas id="canvas" hidden></canvas><video id="video" muted playsinline hidden></video><span class="tg2" id="live" hidden>Live</span><p id="no-picture" role="status"></p></div>
+    <div><label class="lb" id="camera-label" for="camera">Camera</label><div class="sel"><svg class="ic"><use href="#i-cam"/></svg><select id="camera"></select><svg class="ic"><use href="#i-down"/></svg></div></div>
+    <div><label class="lb" id="microphone-label" for="microphone">Microphone</label><div class="sel"><svg class="ic"><use href="#i-mic"/></svg><select id="microphone" aria-label="Microphone"></select><svg class="ic"><use href="#i-down"/></svg></div><div id="level" class="lvl" role="meter" aria-label="Microphone level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div><small id="no-sound" role="status"></small></div>
+  </div>
+  <div id="card" class="wst"><span class="dot" id="card-dot"></span><div class="w"><b id="card-title" role="status"></b><small id="card-text"></small></div><button type="button" class="b" id="card-button"><svg class="ic"><use/></svg><span></span></button></div>
+</div>
+
+<template id="call-row"><li><button type="button" class="cl"><span class="w"><span class="tt"></span><small class="when"></small><small class="note"></small><progress max="100" aria-hidden="true"></progress></span><span class="st"><svg class="ic"><use/></svg><span></span></span></button></li></template>
+<template id="warning-row"><div class="wn"><svg class="ic"><use href="#i-warn"/></svg><div><b></b><small></small><button type="button" class="b under"></button></div></div></template>
+</body>
+</html>

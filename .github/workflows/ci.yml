@@ -1,0 +1,40 @@
+name: CI
+# The app's tests on Windows and Mac, and a 10-second recording with the app run from the source. The server's tests on a
+# local Supabase made for the run, with every migration applied from zero. No secrets are used here, so pull requests from
+# forks run the same checks safely.
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: desktop, shell: pwsh } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - run: npm ci
+      - run: npm run helpers
+      - run: Add-Content $env:GITHUB_PATH "$PWD\node_modules\ffmpeg-static"
+      - run: npm test
+      - name: Run it from the source, with no keys at all, and record 10 seconds
+        run: npx electron . --selftest --data "$env:RUNNER_TEMP\self"
+
+  mac:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    defaults: { run: { working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - run: npm ci
+      - run: bash mac/build.sh
+      - run: PATH="$PWD/mac/bin:$PATH" npm test
+
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
+      - run: npx --yes supabase@2.106.0 start -x studio,imgproxy,edge-runtime,logflare,vector,postgres-meta,realtime,storage-api,mailpit
+      - run: |
+          set -a; eval "$(npx --yes supabase@2.106.0 status -o env)"; set +a
+          SUPABASE_URL="$API_URL" SUPABASE_SECRET_KEY="$SERVICE_ROLE_KEY" SUPABASE_PUBLIC_KEY="$ANON_KEY" GOOGLE_CLIENT_ID=made-up node --test website/test/api.test.mjs

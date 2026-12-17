@@ -1,0 +1,50 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Speaker test</title>
+<style>:root{color-scheme:light dark}body{font:17px/1.5 system-ui,sans-serif;margin:0;padding:32px 36px}h1{font-size:26px;margin:0 0 10px}p{margin:0 0 14px}button{font:600 16px system-ui;padding:11px 20px;border-radius:9px;border:0;background:#15181b;color:#fff;cursor:pointer}@media(prefers-color-scheme:dark){button{background:#f0f2f3;color:#15181b}}blockquote{margin:0 0 14px;font-size:20px}#bar{height:6px;background:#8884;border-radius:6px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#2f6fb3}</style>
+<h1 id="h">Test without headphones</h1>
+<div id="t"><p>Takes about a minute. Use the laptop’s own speakers and microphone, at the volume you use for calls.</p><p>A computer voice will play the other person. I’ll tell you when to be quiet and when to talk.</p><button id="go">Start</button></div>
+<div id="bar" hidden><i></i></div>
+<script>
+const { ipcRenderer } = require('electron'), $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms))
+const say = (h, t) => { $('h').textContent = h; $('t').innerHTML = t }
+const READ = '<blockquote>“The best advice I ever got was to say less. When I stopped explaining everything, my clients started finding the answers by themselves.”</blockquote>'
+const open = echoCancellation => navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: echoCancellation && { exact: echoCancellation }, noiseSuppression: false, autoGainControl: false } })
+
+/** Loudness of a stretch in dB, only where voices are (200 to 4000 Hz). */
+async function loudness(buffer, from, to) {
+  const c = new OfflineAudioContext(1, Math.ceil((to - from) * 48000), 48000), s = c.createBufferSource(), low = new BiquadFilterNode(c, { type: 'highpass', frequency: 200 }), high = new BiquadFilterNode(c, { type: 'lowpass', frequency: 4000 })
+  s.buffer = buffer; s.connect(low).connect(high).connect(c.destination); s.start(0, from)
+  const x = (await c.startRendering()).getChannelData(0)
+  return 10 * Math.log10(x.reduce((a, v) => a + v * v, 0) / x.length + 1e-12)
+}
+async function run() {
+  const kinds = { normal: false, cleaned: 'all' }, tracks = {}, marks = {}
+  for (const [name, how] of Object.entries(kinds)) { const stream = await open(how), r = new MediaRecorder(stream, { audioBitsPerSecond: 192000 }), parts = []; r.ondataavailable = e => parts.push(e.data); tracks[name] = { stream, r, parts } }
+  for (const t of Object.values(tracks)) t.r.start()
+  const begin = performance.now(), now = () => (performance.now() - begin) / 1000
+  const step = async (name, h, t, work) => { say(h, t); await sleep(1200); const from = now(); await work(); marks[name] = [from, now()]; $('bar').firstChild.style.width = Object.keys(marks).length * 20 + '%' }
+  $('bar').hidden = false
+  await step('silence', 'Be quiet', '<p>Just the room, for 4 seconds.</p>', () => sleep(4000))
+  await step('learning', 'Be quiet and listen', '<p>The computer voice is talking.</p>', () => ipcRenderer.invoke('speak'))
+  await step('other', 'Stay quiet', '<p>Once more, please don’t talk.</p>', () => ipcRenderer.invoke('speak'))
+  await step('you', 'Now you talk', `<p>Read this out loud, as on a call:</p>${READ}`, () => sleep(11000))
+  await step('both', 'Both at once', `<p>Read it again, over the computer voice:</p>${READ}`, () => ipcRenderer.invoke('speak'))
+  say('Measuring…', '')
+  const levels = {}, context = new AudioContext()
+  for (const [name, t] of Object.entries(tracks)) {
+    await new Promise(done => { t.r.onstop = done; t.r.stop() }); t.stream.getTracks().forEach(x => x.stop())
+    const bytes = await new Blob(t.parts).arrayBuffer(); await ipcRenderer.invoke('save', `${name}.webm`, new Uint8Array(bytes))
+    const sound = await context.decodeAudioData(bytes); levels[name] = {}
+    for (const [k, [a, b]] of Object.entries(marks)) levels[name][k] = +(await loudness(sound, a, b)).toFixed(1)
+  }
+  const { normal: n, cleaned: c } = levels
+  const heard = n.other - n.silence > 3       // else the voice never reached the microphone, and the numbers mean nothing
+  const result = { heard, levels, marks, removed: +(n.other - c.other).toFixed(1), leakAboveRoom: { normal: +(n.other - n.silence).toFixed(1), cleaned: +(c.other - c.silence).toFixed(1) }, yourVoiceChanged: +(c.you - n.you).toFixed(1) }
+  await ipcRenderer.invoke('save', 'result.json', JSON.stringify(result, null, 2))
+  if (!heard) say('I couldn’t hear the computer voice', '<p>Your microphone didn’t pick it up. Unplug any headphones, turn the volume up, and start again.</p>')
+  else say('Done. Thank you.', `<p>The other voice in your track: <b>${result.removed} dB quieter</b> with the cleaning on.</p><p>Your own voice changed by ${result.yourVoiceChanged} dB.</p><p>Tell Claude “speaker test done”. You can close this window.</p>`)
+  return result
+}
+const start = () => run().catch(e => { say('That didn’t work', `<p>${e.name}: ${e.message}</p>`); ipcRenderer.invoke('save', 'result.json', JSON.stringify({ error: String(e) })) })
+$('go').onclick = start
+if (process.argv.includes('--silent')) start()
+</script></html>

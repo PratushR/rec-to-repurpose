@@ -1,0 +1,126 @@
+{
+  "name": "rec-to-repurpose",
+  "version": "1.0.0",
+  "description": "Records calls by itself as separate screen, camera and voice files.",
+  "license": "AGPL-3.0-or-later",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "helpers": "win\\build.cmd",
+    "test": "node --test \"test/*.test.js\"",
+    "icons": "electron installer/icons.js",
+    "dist:win": "npm run helpers && node installer/prepare.js && electron-builder --win --x64 --publish never",
+    "dist:store": "npm run helpers && node installer/prepare.js && electron-builder --win appx --x64 --publish never -c.toolsets.winCodeSign=1.1.0",
+    "dist:mac": "bash mac/build.sh && node installer/prepare.js && electron-builder --mac dir --universal --publish never"
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "26.18.0",
+    "ffmpeg-static": "5.3.0"
+  },
+  "author": "Pratush Rajpurohit",
+  "homepage": "https://contentforcoach.com",
+  "build": {
+    "appId": "com.contentforcoach.rec-to-repurpose",
+    "productName": "Rec to Repurpose",
+    "copyright": "Pratush Rajpurohit, AGPL-3.0",
+    "directories": {
+      "buildResources": "installer",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "recorder.*",
+      "lib/**",
+      "ui/**",
+      "keys.json"
+    ],
+    "asarUnpack": [
+      "win/bin/**",
+      "mac/bin/**"
+    ],
+    "electronLanguages": [
+      "en-US",
+      "en"
+    ],
+    "electronFuses": {
+      "runAsNode": false,
+      "enableNodeOptionsEnvironmentVariable": false,
+      "enableNodeCliInspectArguments": false,
+      "onlyLoadAppFromAsar": true,
+      "resetAdHocDarwinSignature": true
+    },
+    "win": {
+      "target": "nsis",
+      "icon": "installer/icon.png",
+      "files": [
+        "win/bin/**"
+      ],
+      "extraResources": [
+        {
+          "from": "node_modules/ffmpeg-static/ffmpeg.exe",
+          "to": "ffmpeg.exe"
+        },
+        {
+          "from": "node_modules/ffmpeg-static/ffmpeg.exe.LICENSE",
+          "to": "ffmpeg-LICENSE.txt"
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "artifactName": "RecToRepurposeSetup.${ext}",
+      "include": "installer/uninstall.nsh",
+      "deleteAppDataOnUninstall": false
+    },
+    "appx": {
+      "artifactName": "RecToRepurpose.${ext}",
+      "applicationId": "RecToRepurpose",
+      "identityName": "PratushRajpurohit.RectoRepurpose",
+      "publisher": "CN=C96E5627-7AE8-4F55-BB87-417059C7311B",
+      "publisherDisplayName": "Pratush Rajpurohit",
+      "backgroundColor": "transparent",
+      "languages": [
+        "en-US"
+      ],
+      "minVersion": "10.0.22000.0",
+      "maxVersionTested": "10.0.26100.0",
+      "capabilities": [
+        "runFullTrust",
+        "microphone",
+        "webcam"
+      ],
+      "customManifestPath": "installer/store-manifest.xml"
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "icon": "installer/icon-mac.png",
+      "files": [
+        "mac/bin/call-users"
+      ],
+      "identity": null,
+      "minimumSystemVersion": "14.2",
+      "extraResources": [
+        {
+          "from": "mac/bin/ffmpeg",
+          "to": "ffmpeg"
+        },
+        {
+          "from": "node_modules/ffmpeg-static/ffmpeg.LICENSE",
+          "to": "ffmpeg-LICENSE.txt"
+        }
+      ],
+      "x64ArchFiles": "Contents/Resources/{ffmpeg,app.asar.unpacked/mac/bin/call-users}",
+      "extendInfo": {
+        "LSUIElement": true,
+        "NSMicrophoneUsageDescription": "To record your own voice on your calls.",
+        "NSCameraUsageDescription": "To record your camera on your calls.",
+        "NSAudioCaptureUsageDescription": "To record the other voices on your calls.",
+        "NSScreenCaptureUsageDescription": "To record the screen your call is on."
+      }
+    }
+  }
+}

@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Sync test</title>
+<style>html { background: #000 }</style>
+<script>
+// Every 2 s: white for 120 ms and a 15 kHz beep for 120 ms, begun in the same moment. Record it to measure how far picture and sound are apart.
+const ctx = new AudioContext()
+setInterval(() => {
+  const tone = new OscillatorNode(ctx, { frequency: 15000 }), gain = new GainNode(ctx, { gain: 0.15 })
+  tone.connect(gain).connect(ctx.destination)
+  tone.start()
+  tone.stop(ctx.currentTime + 0.12)
+  document.documentElement.style.background = '#fff'
+  setTimeout(() => { document.documentElement.style.background = '#000' }, 120)
+}, 2000)
+</script>

@@ -1,0 +1,14 @@
+/* The window is 260 x 52 and see-through. The pill is dark in light and dark mode: it lies on top of other apps. */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;height:100vh;display:flex;align-items:center;justify-content:flex-end;padding-right:8px;overflow:hidden;background:transparent;user-select:none}
+.pill{display:inline-flex;align-items:center;gap:10px;height:36px;padding:0 6px 0 14px;border-radius:36px;background:#15181b;color:#fff;font:600 13px/1 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;
+  box-shadow:0 0 0 1px rgba(255,255,255,.16),0 2px 6px rgba(0,0,0,.4);   /* smaller than in the mockup: the window's edge would cut a wide one */
+  -webkit-app-region:drag}
+.dot{width:9px;height:9px;border-radius:50%;background:#ff5a4d}
+em{font-style:normal;font-weight:400;color:#b7c0c7}
+em:empty{display:none}
+button{width:26px;height:26px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;background:#31373d;color:inherit;-webkit-app-region:no-drag}
+button:hover{background:#454d55}
+button:focus-visible{outline:2px solid #7db4ee;outline-offset:1px}
+svg{width:15px;height:15px;fill:currentColor}
