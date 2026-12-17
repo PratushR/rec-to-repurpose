@@ -7,7 +7,7 @@ Object.assign(process.env, { DODO_MODE: 'test' })
 const google = generateKeyPairSync('rsa', { modulusLength: 2048 }), real = globalThis.fetch, seen = []
 globalThis.fetch = async (url, o) => {
   if (String(url).includes('oauth2/v3/certs')) return Response.json({ keys: [{ ...google.publicKey.export({ format: 'jwk' }), kid: 'k' }] })
-  assert.ok(!String(url).includes('live.dodopayments.com'), 'never the live account')
+  assert.notEqual(new URL(url).hostname, 'live.dodopayments.com', 'never the live account')
   const r = await real(url, o)
   if (String(url).includes('dodopayments')) seen.push(`${o.method} ${new URL(url).pathname} ${r.status}`)
   return r
