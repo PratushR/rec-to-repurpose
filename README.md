@@ -4,7 +4,7 @@
 
 **[Download the app](https://contentforcoach.com/download)** · [Run it yourself](#run-it-from-the-source) · [Where your calls go](#where-your-calls-go)
 
-![The app while it records a Zoom call](docs/app.png)
+https://github.com/user-attachments/assets/8f35b07b-e868-4089-8e55-7d96f85a55d1
 
 It sits in the system tray (on a Mac, the menu bar) and waits. When a call starts in Zoom, Google Meet or another call in
 your browser, it starts recording. You press nothing, and no bot joins. After you hang up, you get one folder for the
@@ -35,6 +35,8 @@ places the law asks for it.
 - The copy on your computer is deleted 7 days after it arrived in Drive or your folder.
 
 ## Use it, or run it yourself
+
+![The app while it records a Zoom call](docs/app.png)
 
 | | [The app](https://contentforcoach.com/download) | Your own copy |
 |---|---|---|
