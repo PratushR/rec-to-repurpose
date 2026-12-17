@@ -1,12 +1,14 @@
 # Rec to Repurpose
 
-**Records your calls by itself, as separate files you can cut clips from.** For Windows and Mac.
+**Your calls record themselves, as separate files you can cut clips from.** Open source, for Windows and Mac.
+
+**[Download the app](https://contentforcoach.com/download)** · [Run it yourself](#run-it-from-the-source) · [Where your calls go](#where-your-calls-go)
 
 ![The app while it records a Zoom call](docs/app.png)
 
-It waits by the clock. When a call starts in Zoom, Google Meet, Teams or anything else that uses the microphone, it
-starts recording. No button to press, and no bot joins the call. After you hang up, you get one folder for the call, in
-your Google Drive or in a folder you choose:
+It sits in the system tray (on a Mac, the menu bar) and waits. When a call starts in Zoom, Google Meet or another call in
+your browser, it starts recording. You press nothing, and no bot joins. After you hang up, you get one folder for the
+call, in your Google Drive or in a folder you choose:
 
 | File | What is in it |
 |---|---|
@@ -18,15 +20,26 @@ your Google Drive or in a folder you choose:
 
 All files start at the same moment, so they line up in a video editor.
 
+**Why not Zoom's recording, or OBS?** Zoom's covers Zoom calls, and is usually one video with everyone in it. OBS can do
+most of this if you set it up and remember to start it. This one starts by itself, in any of these apps, and you get the
+same files every time.
+
 **Please tell people that you record them.** The app doesn't announce itself to the others on the call, and in many
 places the law asks for it.
+
+## Where your calls go
+
+- Videos go from your computer to your own Drive or folder. They never pass through my server.
+- For the transcript, the sound goes to Google's Gemini API: with your own key directly, in the paid app through
+  `website/api/transcribe.mjs`, which neither stores nor logs it.
+- The copy on your computer is deleted 7 days after it arrived in Drive or your folder.
 
 ## Use it, or run it yourself
 
 | | [The app](https://contentforcoach.com/download) | Your own copy |
 |---|---|---|
 | Setup | Install it, sign in with Google | About 15 minutes, with a terminal |
-| Cost | Free for 7 days, then $21 a month or $180 a year | Only what Google charges you for transcripts |
+| Cost | Free for 7 days, then $21 a month or $180 a year | Only what Google charges you for transcripts: about 1 cent for 5 minutes of call in my test |
 | Transcripts | Included, 30 hours of calls a month | With your own Gemini key |
 | Google Drive | Sign in and done | With a Google Cloud client you make, or save to a folder instead |
 | Account | Yes | None |
@@ -58,7 +71,14 @@ sees the files it made itself, nothing else in your Drive.
 it. Your Gemini key is never packed into it: put a `.env` beside the installed app's settings
 (`%APPDATA%\Rec to Repurpose` or `~/Library/Application Support/Rec to Repurpose`).
 
-The Mac version is younger: it is built and tried on GitHub's Macs, and little on people's own. Reports are very welcome.
+## What it can't do yet
+
+- **Mac:** it is built and tried on GitHub's Macs, and little on people's own. Wear headphones: on speakers, both voices
+  end up in one file. It also can't tell that you turned your camera off, so it films to the end of the call.
+- **Other call apps:** tried with Zoom, and with Google Meet in Chrome. Teams, Webex, Slack, WhatsApp and Discord are
+  recognised, but I haven't tried them. Tell me how it went.
+- **Two screens:** it records the one your mouse is on when the call starts.
+- **Clips:** it doesn't cut them. You get the files to cut from.
 
 ## How it is built
 
@@ -77,13 +97,6 @@ supabase/           its database: an email, a plan, minutes used. Nothing of a c
 
 You don't need `website/api` and `supabase` for your own copy. They are here so that anyone can read what happens to
 their calls.
-
-## Where your calls go
-
-- Videos go from your computer to your own Drive or folder. They never pass through my server.
-- For the transcript, the sound goes to Google's Gemini API: with your own key directly, in the paid app through
-  `website/api/transcribe.mjs`, which neither stores nor logs it.
-- The copy on your computer is deleted 7 days after it arrived in Drive or your folder.
 
 ## Helping
 
