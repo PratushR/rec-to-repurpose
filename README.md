@@ -4,7 +4,7 @@
 
 **[Download the app](https://contentforcoach.com/download)** · [Run it yourself](#run-it-from-the-source) · [Where your calls go](#where-your-calls-go)
 
-https://github.com/user-attachments/assets/8f35b07b-e868-4089-8e55-7d96f85a55d1
+https://github.com/user-attachments/assets/8b14f94d-fd4e-448e-9220-effbc27535d5
 
 It sits in the system tray (on a Mac, the menu bar) and waits. When a call starts in Zoom, Google Meet or another call in
 your browser, it starts recording. You press nothing, and no bot joins. After you hang up, you get one folder for the

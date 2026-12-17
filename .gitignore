@@ -41,3 +41,6 @@ supabase/.temp/
 
 # The Microsoft Store package: too big for Git, made by .github/workflows/installers.yml
 deliverables/store/*.appx
+
+# The film for YouTube: too big for Git
+deliverables/youtube/*.mp4
